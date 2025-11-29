@@ -1,0 +1,143 @@
+---
+title: "codes_for_visualization"
+format: html
+editor: visual
+---
+
+## 🔹 ggplot2 Layer Order:
+
+## 🔸 Recommended ggplot order (memorize this!)
+
+1.  `ggplot(data, aes())`
+2.  `geom_*()`
+3.  `scale_*()`
+4.  `facet_*()`
+5.  `labs()`
+6.  `theme()`
+
+### 1. Basic structure
+
+Order matters: **ggplot() → geoms → scales → labels → theme**
+
+```{r}
+ggplot(data, aes(x, y)) +
+  geom_point() +
+  labs(title = "Title") +
+  theme_minimal()
+```
+
+### 2. Start with data + aesthetics
+
+```{r}
+ggplot(df, aes(x = age, y = score))
+```
+
+### 3. Add **geometries** (the main visuals)
+
+```{r}
+ggplot(df, aes(age, score)) +
+  geom_point() +
+  geom_smooth(method = "lm")
+```
+
+### 4. Add **scales** (colors, axes, legends)
+
+```{r}
+ggplot(df, aes(age, score, color = gender)) +
+  geom_point() +
+  scale_color_manual(values = c("m" = "blue", "f" = "red"))
+```
+
+### 5. Add **facets** (makes small multiples)
+
+```{r}
+ggplot(df, aes(age, score)) +
+  geom_point() +
+  facet_wrap(~ ethnicity)
+```
+
+### 6. Add **labels**
+
+```{r}
+ggplot(df, aes(age, score)) +
+  geom_point() +
+  labs(
+    title = "AQ-10 Score by Age",
+    x = "Age",
+    y = "Score"
+  )
+```
+
+### 7. Add **themes** (styling last)
+
+```{r}
+ggplot(df, aes(age, score)) +
+  geom_point() +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5)
+  )
+```
+
+### Example ggplot:
+
+Autism Screener user results
+
+```{r}
+ggplot(autism, aes(x = Class.ASD, fill = Class.ASD)) +
+  geom_bar() +
+  scale_fill_manual(values = c("NO" = "#69b3a2", "YES" = "#404080")) +
+  labs(title = "Autism Prevalence by Screener Result",
+       x = NULL, y = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",
+        plot.title = element_text(hjust = 0.5))
+```
+
+-   Someone was 383 years old 👵🏼
+
+```{r}
+ggplot(autism, aes(x = age)) +
+  geom_histogram(binwidth = 0.5) +
+  scale_x_continuous(limits = c(0, max(autism$age, na.rm = TRUE) + 10)) +
+  labs(title = "Age Distribution",
+       x = "Age",
+       y = "Count") +
+  theme_minimal()
+```
+
+-   Autism Screener user age with `filter(age <= 100)`
+
+```{r}
+autism <- autism %>% filter(age <= 100)
+
+ggplot(autism, aes(x = age)) +
+  geom_histogram(binwidth = 0.5, fill = "steelblue") +
+  labs(title = "Age Distribution",
+       x = "Age",
+       y = "Count") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+Top 15 predictors by Ridge
+
+```{r}
+coefs <- as.matrix(coef(ridge$finalModel, s = ridge$bestTune$lambda))
+coef_df <- tibble(term = rownames(coefs), beta = as.numeric(coefs)) %>%
+  filter(term != "(Intercept)") %>%
+  mutate(abs_beta = abs(beta)) %>%
+  arrange(desc(abs_beta)) %>%
+  slice_head(n = 15)
+
+ggplot(coef_df, aes(x = reorder(term, abs_beta), y = beta)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Top 15 predictors by |β| (Ridge)",
+    x = "Predictor",
+    y = "Coefficient (signed)"
+  ) +
+  theme_minimal()
+
+```

@@ -1,0 +1,95 @@
+---
+title: "codes_for_publishing"
+format: html
+editor: visual
+---
+
+## ✅ To publish on Quarto site:
+
+-   Make sure you're in the folder where the quarto qmd from RStudio Terminal:
+
+```{r}
+cd /Users/maiko/Desktop/EDLD654_ML/scripts
+```
+
+-   Then run:
+
+```{r}
+# quarto publish quarto-pub FP.qmd
+```
+
+## ✅ Quarto Chunk Visibility Cheat Sheet
+
+### 1. Show code **and** results (default)
+
+```{r}
+#| echo: true
+summary(model)
+```
+
+-   Runs code
+-   Shows code
+-   Shows output
+
+### 2. Hide code, **show results**
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+plot(model)
+```
+
+-   Runs code
+-   Hides code
+-   Shows output
+-   Use for clean visuals-only slides/reports.
+
+### 3. Hide **everything** (run silently)
+
+```{r}
+#| include: false
+model <- lm(y ~ x, data = df)
+```
+
+-   Runs code
+-   Hides code
+-   Hides output
+-   Use for setup, data prep, and model fitting.
+
+### 4. Show **only text output**
+
+```{r}
+#| echo: false
+cat("Test RMSE:", round(RMSE, 3))
+```
+
+-   Runs code
+-   Hides code
+-   Shows text output
+-   Good for clean metric summaries.
+
+### 5. Show both (demo mode)
+
+```{r}
+#| echo: true
+#| message: false
+head(df)
+```
+
+-   Runs code
+-   Shows code
+-   Shows output
+-   Useful for teaching or walkthrough slides.
+
+## **🔹 Common Global YAML Settings**
+
+Put these at the top of your .qmd to set defaults:
+
+```{r}
+execute:
+  echo: false
+  message: false
+  warning: false
+  error: false
+```

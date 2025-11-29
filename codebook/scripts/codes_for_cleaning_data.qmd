@@ -1,0 +1,51 @@
+---
+title: "codes_for_cleaning_data"
+format: html
+editor: visual
+---
+
+## Cleaning up missing data
+
+-   using `ff_glimpse(dataframe_name)`
+-   If I don't use \[, 1:20\]), it will show ALL the columns after one hot encoding, so ff_glimpse(autism \<- dataframe name) would flood my console to show only the 1st 20 columns. It also avoides printing one hot encoded variables.
+
+```{r}
+ff_glimpse(autism[, 1:20])
+```
+
+-   When the dataset uses things like “?” for missing values, I can calculate how often “?” appeared across columns to check for missing data patterns.
+
+```{r}
+sum(autism$ethnicity == "?", na.rm = TRUE)
+nrow(autism)
+mean(autism$ethnicity == "?", na.rm = TRUE) * 100
+```
+
+I cleaned the `contry_of_res` variable to remove formatting issues and make values consistent.
+
+1.  **Trimming extra spaces** Removes any space before or after the text (e.g., `" Brazil "` → `"Brazil"`).
+
+2.  **Removing extra quotation marks**\
+    Deletes leading or trailing `'` or `"` that appeared in the raw data (e.g., `"‘USA’"` → `"USA"`).
+
+3.  **Collapsing repeated internal spaces** Converts multiple spaces inside the string into a single one (e.g., `"United  States"` → `"United States"`).
+
+4.  **Normalizing common variants** Standardizes country names so they match a single label (e.g., `"USA"`, `"U.S."`, `"United States of America"` → `"United States"`).
+
+5.  These steps help prevent duplicate categories that are actually the same country and make the variable easier to use in modeling and summaries.
+
+```{r}
+autism <- autism %>%
+  mutate(
+    contry_of_res = str_trim(contry_of_res),
+    # remove leading/trailing single or double quotes
+    contry_of_res = str_replace_all(contry_of_res, "^[\"']+|[\"']+$", ""),
+    # collapse internal extra spaces
+    contry_of_res = str_squish(contry_of_res),
+    # optional: normalize common variants
+    contry_of_res = recode(contry_of_res,
+      "USA" = "United States", "U.S." = "United States",
+      "United States of America" = "United States"
+    )
+  )
+```
